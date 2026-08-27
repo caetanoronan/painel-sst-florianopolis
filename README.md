@@ -339,6 +339,229 @@ Arquivos principais para consulta:
 - [Repositorio no GitHub](https://github.com/caetanoronan/painel-sst-florianopolis)
 - [Pagina publicada no GitHub Pages](https://caetanoronan.github.io/painel-sst-florianopolis/)
 
+## Formulas Estatisticas Usadas
+
+As formulas abaixo representam os calculos aplicados no script `scripts/gerar_dashboard_sst_florianopolis_plotly.py`. Em todos os casos, os calculos sao feitos separadamente para cada local de amostragem.
+
+### Valor Valido De SST
+
+O valor `-9999` foi tratado como ausencia de dado.
+
+```text
+SST valida = SST, se SST != -9999
+SST ausente = NaN, se SST = -9999
+```
+
+Assim, os valores ausentes contam para avaliar cobertura, mas nao entram em medias, minimos, maximos ou regressoes.
+
+### Cobertura Valida
+
+```text
+cobertura (%) = (n_validos / n_total) x 100
+```
+
+Onde:
+
+- `n_validos` = numero de registros com SST valida.
+- `n_total` = numero total de registros do local ou do ano.
+
+### Media De SST
+
+```text
+media = soma(SST_i) / n
+```
+
+Onde:
+
+- `SST_i` = cada valor valido de SST.
+- `n` = numero de valores validos usados na media.
+
+Essa formula e usada para a SST media geral, media mensal, media anual e media sazonal.
+
+### SST Minima E Maxima
+
+```text
+SST minima = menor valor valido de SST
+SST maxima = maior valor valido de SST
+```
+
+Valores ausentes nao entram nesse calculo.
+
+### Serie Mensal
+
+Para cada local e cada mes:
+
+```text
+SST_mensal(local, mes) = soma(SST valida no mes) / n_validos_do_mes
+```
+
+No script:
+
+```text
+valid_local.groupby("year_month")["sst"].mean()
+```
+
+### Media Movel De 12 Meses
+
+Para suavizar a serie mensal:
+
+```text
+MM12_t = media(SST_mensal de t-5 ate t+6)
+```
+
+Configuracao aplicada:
+
+```text
+janela = 12 meses
+minimo = 6 meses validos
+posicao = centralizada
+```
+
+No script:
+
+```text
+rolling(12, min_periods=6, center=True).mean()
+```
+
+### Media Anual
+
+Para cada local e cada ano:
+
+```text
+SST_anual(local, ano) = soma(SST valida no ano) / n_validos_do_ano
+```
+
+No script:
+
+```text
+valid_local.groupby("year")["sst"].mean()
+```
+
+### Regressao Linear Simples
+
+As tendencias usam regressao linear simples:
+
+```text
+y = a + b x
+```
+
+Onde:
+
+- `y` = SST.
+- `x` = tempo.
+- `a` = intercepto da reta.
+- `b` = inclinacao da reta.
+
+A inclinacao `b` e calculada por:
+
+```text
+b = soma((x_i - media_x) (y_i - media_y)) / soma((x_i - media_x)^2)
+```
+
+O intercepto e:
+
+```text
+a = media_y - b media_x
+```
+
+### Tendencia Anual Por Decada
+
+Na tendencia anual, `x` e o ano e `y` e a SST media anual.
+
+```text
+tendencia_anual_decada = b x 10
+```
+
+Unidade:
+
+```text
+graus Celsius por decada
+```
+
+No script:
+
+```text
+linregress(annual["year"], annual["sst_media"])
+tendencia_anual_decada = slope x 10
+```
+
+### Tendencia Diaria Por Decada
+
+Na tendencia diaria, `x` e a data convertida para numero ordinal e `y` e cada SST valida.
+
+```text
+tendencia_diaria_decada = b x 3652,5
+```
+
+Onde:
+
+- `3652,5` representa aproximadamente 10 anos em dias.
+
+No script:
+
+```text
+linregress(daily["ordinal"], daily["sst"])
+tendencia_diaria_decada = slope x 3652.5
+```
+
+### R2 Da Regressao
+
+O `R2` mostra a fracao da variacao explicada pela reta.
+
+```text
+R2 = r^2
+```
+
+Onde:
+
+- `r` = coeficiente de correlacao retornado pela regressao.
+
+No script:
+
+```text
+R2 = rvalue^2
+```
+
+### Valor-p
+
+O valor-p vem do teste estatistico associado a inclinacao da regressao.
+
+```text
+H0: b = 0
+H1: b != 0
+```
+
+Leitura usada no painel:
+
+- Valor-p menor sugere maior evidencia estatistica de tendencia diferente de zero.
+- Valor-p maior indica que a tendencia estimada deve ser interpretada com mais cautela.
+
+### Sazonalidade Climatologica Mensal
+
+A sazonalidade nao e calculada ano a ano. Ela usa todos os anos validos do periodo completo.
+
+Para cada local e cada mes do calendario:
+
+```text
+SST_sazonal(local, mes_calendario) =
+media de todos os valores validos daquele mes entre 2002 e 2025
+```
+
+Exemplo:
+
+```text
+Janeiro = media de todos os janeiros validos
+Fevereiro = media de todos os fevereiros validos
+...
+Dezembro = media de todos os dezembros validos
+```
+
+No script:
+
+```text
+valid_local.groupby("month")["sst"].mean()
+```
+
 ### 1. Leitura Da Base
 
 O script `scripts/gerar_dashboard_sst_florianopolis_plotly.py` le o arquivo CSV otimizado e interpreta a coluna `data` como data calendario.
