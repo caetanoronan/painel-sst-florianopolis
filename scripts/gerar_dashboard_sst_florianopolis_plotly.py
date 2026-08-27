@@ -371,9 +371,11 @@ option {{ color: #10231f; background: #fff; }}
 .intro-card:nth-child(4) {{ background: var(--metric-d); }}
 .intro-card:nth-child(5) {{ background: var(--metric-e); }}
 .intro-card:nth-child(6) {{ background: var(--metric-b); }}
+.intro-card:nth-child(7) {{ background: var(--metric-c); }}
 .intro-card h3 {{ margin: 0 0 12px; font-size: 24px; line-height: 1.2; }}
 .intro-card p {{ margin: 0; color: var(--muted); font-size: 18px; line-height: 1.48; }}
 .intro-card ul {{ margin: 0; padding-left: 20px; color: var(--muted); font-size: 18px; line-height: 1.5; }}
+.intro-card a {{ color: var(--teal); font-weight: 700; }}
 .method-wrap {{ padding: 24px; }}
 .method-lead {{ margin: 0 0 22px; color: var(--muted); font-size: 21px; line-height: 1.5; max-width: 1160px; }}
 .method-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }}
@@ -497,6 +499,7 @@ body.presentation .compare-grid .plot {{ min-height: calc(50vh - 70px); }}
         <article class="intro-card"><h3>Mapa</h3><p>O mapa mostra todos os pontos e destaca o local selecionado. A abertura foi ajustada para incluir Governador Celso Ramos ao norte e os pontos do sul da ilha no mesmo enquadramento inicial.</p></article>
         <article class="intro-card"><h3>Sazonalidade</h3><p>A sazonalidade é uma média climatológica do período completo: todos os janeiros válidos entram na média de janeiro, todos os fevereiros na média de fevereiro, e assim por diante.</p></article>
         <article class="intro-card"><h3>Exportação</h3><p>Os gráficos são feitos em Plotly. Use o botão de câmera na barra do gráfico para baixar imagens em PNG para apresentações, relatórios ou qualificação.</p></article>
+        <article class="intro-card"><h3>Bases e código</h3><p>O material completo está organizado no repositório, incluindo <a href="../dados/sst_pontos_florianopolis_otimizado.csv" download>base CSV</a>, <a href="../scripts/gerar_dashboard_sst_florianopolis_plotly.py" target="_blank" rel="noopener">script estatístico</a>, dashboard e webmap para reprodução dos resultados.</p></article>
       </div>
     </div>
   </section>
@@ -516,7 +519,8 @@ body.presentation .compare-grid .plot {{ min-height: calc(50vh - 70px); }}
         <article class="method-card"><h3>8. Cobertura anual</h3><p>A cobertura anual mede a proporção de registros com SST válida em cada ano. Ela ajuda a identificar anos com maior ausência de dados, nuvens, falhas de observação ou limitações de extração.</p></article>
         <article class="method-card"><h3>9. Comparação entre locais</h3><p>A aba de comparação reúne as médias, cobertura e tendências por ponto. Ela serve para leitura espacial exploratória, destacando diferenças entre áreas abrigadas, abertas, norte, centro e sul da ilha.</p></article>
         <article class="method-card"><h3>10. Interpretação</h3><p>As tendências são exploratórias e não substituem uma análise climática completa. Para inferência robusta, recomenda-se avaliar autocorrelação temporal, sazonalidade, lacunas, incerteza do sensor e características oceanográficas locais.</p></article>
-        <article class="method-card method-code-card"><h3>11. Coleta no Google Earth Engine</h3><p>A tabela original foi exportada pelo <a href="https://code.earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine Code Editor</a>. O script abaixo define os 11 pontos, filtra a coleção MODIS-Aqua L3SMI, aplica buffer de 8 km, calcula média e contagem de pixels válidos e exporta o CSV otimizado para o Google Drive.</p><pre class="code-block"><code>{earth_engine_script}</code></pre></article>
+        <article class="method-card"><h3>11. Bases estatísticas</h3><p>Para conferir ou reproduzir os cálculos, acesse a <a href="../dados/sst_pontos_florianopolis_otimizado.csv" download>base otimizada em CSV</a>, o <a href="../scripts/gerar_dashboard_sst_florianopolis_plotly.py" target="_blank" rel="noopener">script Python</a> e o <a href="https://github.com/caetanoronan/painel-sst-florianopolis" target="_blank" rel="noopener">repositório no GitHub</a>. O README descreve o passo a passo estatístico usado no painel.</p></article>
+        <article class="method-card method-code-card"><h3>12. Coleta no Google Earth Engine</h3><p>A tabela original foi exportada pelo <a href="https://code.earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine Code Editor</a>. O script abaixo define os 11 pontos, filtra a coleção MODIS-Aqua L3SMI, aplica buffer de 8 km, calcula média e contagem de pixels válidos e exporta o CSV otimizado para o Google Drive.</p><pre class="code-block"><code>{earth_engine_script}</code></pre></article>
       </div>
     </div>
   </section>

@@ -328,6 +328,17 @@ Map.addLayer(locais, {color: 'red'}, 'Locais');
 
 ## Passo A Passo Da Metodologia
 
+Esta secao documenta como a base `dados/sst_pontos_florianopolis_otimizado.csv` foi transformada nos cartoes, graficos, mapa e webmap. A intencao e facilitar a leitura do produto e permitir que outra pessoa confira ou refaca os calculos.
+
+Arquivos principais para consulta:
+
+- [Base otimizada em CSV](dados/sst_pontos_florianopolis_otimizado.csv)
+- [Script Python de limpeza, estatistica e geracao do painel](scripts/gerar_dashboard_sst_florianopolis_plotly.py)
+- [Dashboard interativo](dashboard/painel_sst_florianopolis_plotly.html)
+- [Webmap externo](webmap/webmap_sst_florianopolis.html)
+- [Repositorio no GitHub](https://github.com/caetanoronan/painel-sst-florianopolis)
+- [Pagina publicada no GitHub Pages](https://caetanoronan.github.io/painel-sst-florianopolis/)
+
 ### 1. Leitura Da Base
 
 O script `scripts/gerar_dashboard_sst_florianopolis_plotly.py` le o arquivo CSV otimizado e interpreta a coluna `data` como data calendario.
@@ -373,6 +384,8 @@ Formula da cobertura:
 cobertura (%) = registros validos / registros totais x 100
 ```
 
+Esses indicadores sao organizados por local e alimentam os cartoes do topo, a selecao do mapa, os textos de interpretacao e as abas de comparacao.
+
 ### 5. Serie Mensal
 
 A serie mensal e calculada por local e por mes. Para cada mes, o painel usa a media dos registros validos de SST daquele ponto.
@@ -384,6 +397,8 @@ SST mensal = media dos valores validos de SST no mes
 ```
 
 O grafico usa eixo temporal continuo. Assim, os anos aparecem em sequencia, sem sobrepor janeiro com janeiro, fevereiro com fevereiro etc.
+
+No script, a coluna `year_month` coloca cada observacao no mes correspondente. Depois, os registros validos sao agrupados por `local` e `year_month`, mantendo uma serie mensal independente para cada ponto.
 
 ### 6. Media Movel De 12 Meses
 
@@ -408,6 +423,8 @@ Tambem sao calculados:
 - SST maxima anual.
 - Numero de observacoes validas no ano.
 
+Essa tabela anual alimenta o grafico "Tendencia anual por local" e tambem serve de base para a regressao anual exploratoria.
+
 ### 8. Tendencia Anual Exploratoria
 
 A tendencia anual usa regressao linear simples entre o ano e a media anual de SST.
@@ -417,6 +434,12 @@ O resultado e convertido para graus Celsius por decada:
 ```text
 tendencia anual = inclinacao da regressao x 10
 ```
+
+Saidas apresentadas:
+
+- Coeficiente angular convertido para graus Celsius por decada.
+- Valor-p da regressao.
+- R2, que indica a fracao da variacao explicada pela reta.
 
 Essa tendencia e exploratoria. Ela ajuda a visualizar direcao e intensidade aproximada da variacao, mas nao substitui uma analise climatica completa.
 
@@ -429,6 +452,8 @@ Conversao para decada:
 ```text
 tendencia diaria = inclinacao da regressao x 3652,5 dias
 ```
+
+Essa tendencia usa mais observacoes que a anual, mas tambem fica mais sensivel a lacunas, sazonalidade e dependencia temporal entre registros proximos.
 
 ### 10. Sazonalidade
 
@@ -470,6 +495,30 @@ A comparacao entre locais reune indicadores gerais dos 11 pontos:
 - Tendencia diaria por decada.
 
 Essa aba serve para leitura espacial exploratoria e ajuda a observar diferencas entre pontos mais abrigados, expostos, ao norte, centro e sul da ilha.
+
+### 13. Como O Script Entrega Os Resultados
+
+Depois dos calculos, o script monta um objeto unico de dados para o painel:
+
+- `monthly`: serie mensal e media movel de 12 meses por local.
+- `annual`: medias anuais, minimos, maximos e contagem de observacoes por local.
+- `seasonal`: media climatologica de janeiro a dezembro por local.
+- `coverage`: total, validos, ausentes e percentual de cobertura por ano.
+- `summary`: indicadores gerais usados nos cartoes do topo.
+- `points`: coordenadas, SST media e estatisticas usadas no mapa.
+
+Essas tabelas sao embutidas no HTML final como dados estruturados. Por isso, o dashboard e o webmap podem ser abertos diretamente pelo navegador, sem servidor local e sem banco de dados.
+
+### 14. Reproducao Da Analise Estatistica
+
+Para refazer o produto:
+
+1. Confira se a base esta em `dados/sst_pontos_florianopolis_otimizado.csv`.
+2. Instale as dependencias `pandas`, `numpy` e `scipy`.
+3. Execute `python scripts/gerar_dashboard_sst_florianopolis_plotly.py`.
+4. Abra `dashboard/painel_sst_florianopolis_plotly.html` para verificar o painel.
+5. Abra `webmap/webmap_sst_florianopolis.html` para verificar o mapa independente.
+6. Publique a pasta no GitHub Pages para compartilhar por link.
 
 ## Como Interpretar Com Cuidado
 
